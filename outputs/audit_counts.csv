@@ -1,0 +1,29 @@
+resource,item,expected,found,match
+MAP,training rows,36696,36696,True
+MAP,questions,15,15,True
+MAP,Category values,6,6,True
+MAP,named misconception values (excl. NA),34,35,False
+MAP,named labels in exactly one question,30,32,False
+MAP,smallest named label count,6,6,True
+MAP,combined Category:Misconception targets,64,65,False
+MAP,repeated explanations beyond unique exact strings,1227,970,False
+MAP,test.csv rows (format example),3,3,True
+Eedi,questions,1869,1869,True
+Eedi,labeled incorrect options,4370,4370,True
+Eedi,catalog descriptions,2587,2587,True
+Eedi,distinct labeled IDs,1604,1604,True
+Eedi,labeled options equal to correct answer,0,0,True
+Eedi,MAP-Eedi question text overlap,3,3,True
+MathDial,train dialogues,2262,2262,True
+MathDial,test dialogues,599,599,True
+MathDial,missing confusion descriptions (total),13,13,True
+MathDial,train problem IDs,1035,1035,True
+MathDial,test problem IDs,394,394,True
+MathDial,problem IDs in both,318,318,True
+beetle,train,3941,3941,True
+beetle,test_ua,439,439,True
+beetle,test_uq,819,819,True
+scientsbank,train,4969,4969,True
+scientsbank,test_ua,540,540,True
+scientsbank,test_uq,733,733,True
+scientsbank,test_ud,4562,4562,True
