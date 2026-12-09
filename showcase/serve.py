@@ -1,4 +1,4 @@
-"""Run the showcase and saved MAP classifier on this computer."""
+"""Run the local MAP explanation scoring prototype."""
 
 import argparse
 import csv
@@ -21,15 +21,7 @@ MODEL = OUTPUTS / "misra_diag_model.joblib"
 MAX_ROWS = 5000
 MAX_BYTES = 2 * 1024 * 1024
 INPUTS = ("question", "answer", "explanation")
-ASSETS = {"style.css", "evaluation.js", "showcase.js", "live.js"}
-DOWNLOADS = {
-    "misra_prototype.ipynb", "metrics.json", "report_test_summary.csv",
-    "risk_coverage.png",
-}
-SOURCES = {
-    "Diagnosing Student Understanding Across Educational Texts.pdf",
-    "nlp_phase2_extended_allrun_filled (1).ipynb",
-}
+ASSETS = {"style.css", "live.js"}
 UNFAMILIAR = {
     "question": "What is the area of a regular hexagon with sides of length 4?",
     "answer": "24 square units",
@@ -37,7 +29,7 @@ UNFAMILIAR = {
 }
 
 
-def presentation_examples():
+def sample_examples():
     with (OUTPUTS / "report_known_questions_predictions.csv").open(encoding="utf-8", newline="") as file:
         known = next(row for row in csv.DictReader(file) if row["decision"] == "Auto-labelled")
     return {
@@ -85,14 +77,6 @@ def create_app():
     def asset(name):
         if name in ASSETS:
             return send_from_directory(SHOWCASE, name)
-        if name in SOURCES:
-            return send_from_directory(ROOT, name)
-        return "", 404
-
-    @app.get("/prototype/<name>")
-    def download(name):
-        if name in DOWNLOADS:
-            return send_from_directory(OUTPUTS, name, as_attachment=True)
         return "", 404
 
     @app.get("/api/status")
@@ -101,16 +85,16 @@ def create_app():
 
     @app.get("/api/examples")
     def examples():
-        return jsonify(presentation_examples())
+        return jsonify(sample_examples())
 
     @app.get("/api/sample.csv")
     def sample():
         output = StringIO(newline="")
         writer = csv.DictWriter(output, fieldnames=INPUTS)
         writer.writeheader()
-        writer.writerows(presentation_examples().values())
+        writer.writerows(sample_examples().values())
         return Response(output.getvalue(), mimetype="text/csv", headers={
-            "Content-Disposition": 'attachment; filename="misra-sample.csv"',
+            "Content-Disposition": 'attachment; filename="student-response-sample.csv"',
         })
 
     @app.post("/api/score")

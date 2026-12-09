@@ -1,3 +1,29 @@
+const byId = (id) => document.getElementById(id);
+const percent = (value) => value == null ? 'Unavailable' : new Intl.NumberFormat('en', {
+  style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1,
+}).format(value);
+const number = new Intl.NumberFormat('en');
+
+function readableMath(value) {
+  return String(value ?? '')
+    .replace(/\\[()[\]]/g, '')
+    .replace(/\\(?:dfrac|tfrac|frac)\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, (_, top, bottom) =>
+      [top, bottom].map((part) => /^[A-Za-z0-9.-]+$/.test(part.trim()) ? part.trim() : '(' + part.trim() + ')').join('/'))
+    .replace(/\\(times|div|cdot|leq|geq|neq|pm)\b/g, (_, command) =>
+      ({times: '×', div: '÷', cdot: '·', leq: '≤', geq: '≥', neq: '≠', pm: '±'})[command])
+    .replace(/\\\s/g, ' ')
+    .replace(/\\/g, '')
+    .replace(/\s+([?!,.;:])/g, '$1')
+    .trim();
+}
+
+function element(tag, value, className) {
+  const item = document.createElement(tag);
+  if (value !== undefined) item.textContent = value;
+  if (className) item.className = className;
+  return item;
+}
+
 const singleForm = byId('single-form');
 const batchForm = byId('batch-form');
 const singleResult = byId('single-result');
@@ -38,12 +64,12 @@ async function checkModel() {
     liveStatus.textContent = 'Local server needed';
     liveStatus.dataset.state = 'offline';
     const command = element('code', 'python -B -m showcase.serve');
-    const instructions = element('p', 'From the NLP folder, run ');
+    const instructions = element('p', 'From the project folder, run ');
     instructions.append(command, ' and open ');
     const link = element('a', '127.0.0.1:8765');
     link.href = 'http://127.0.0.1:8765/#live';
     instructions.append(link, '.');
-    singleResult.replaceChildren(element('h4', 'Start the live demo'), instructions);
+    singleResult.replaceChildren(element('h2', 'Start the live demo'), instructions);
     batchResult.replaceChildren(instructions.cloneNode(true));
     byId('csv-sample').hidden = true;
     return;
@@ -54,7 +80,7 @@ async function checkModel() {
     liveExamples = await response.json();
     exampleButtons.forEach((button) => { button.disabled = false; });
   } catch {
-    // Manual scoring can continue if the presentation examples are unavailable.
+    // Manual scoring can continue if the built-in examples are unavailable.
   }
 }
 checkModel();
@@ -66,7 +92,7 @@ function loadExample(mode) {
   for (const name of ['question', 'answer', 'explanation']) {
     singleForm.elements[name].value = readableMath(row[name]);
   }
-  singleResult.replaceChildren(element('h4', 'Response decision'), element('p', 'Example loaded. Select Score response to run the saved model.'));
+  singleResult.replaceChildren(element('h2', 'Response decision'), element('p', 'Example loaded. Select Score response to run the saved model.'));
 }
 
 byId('known-example').addEventListener('click', () => loadExample('known'));
@@ -87,7 +113,7 @@ function renderSingle(row) {
   }
   singleResult.replaceChildren(
     decisionTag(row),
-    element('h4', row.predicted_status || 'No label'),
+    element('h2', row.predicted_status || 'No label'),
     details,
     element('p', 'The model scores explanation status. Final interpretation stays with the instructor.', 'quiet'),
   );
